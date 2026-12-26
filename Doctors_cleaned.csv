@@ -1,0 +1,31 @@
+doctor_id,doctor_name,department,experience_years,consultation_fee,employment_type
+D001,Dr. Sai Das,Cardiology ,11,500,Visiting
+D002,Dr. Saanvi Verma,Orthopedics,15,,Part-time
+D003,Dr. Sai Reddy,Neurology,28,600,Full-time
+D004,Dr. Pooja Kumar,General Medicine,29,750,Part-time
+D005,Dr. Meera Rao,Orthopedics,14,,Part-time
+D006,Dr. Aditya Iyer,Dermatology,7,1200,Visiting
+D007,Dr. Sai Patel,ENT,21,400,Part-time
+D008,Dr. Ishaan Naidu,Gynecology,32,750,Visiting
+D009,Dr. Priya Iyer,Cardiology,55,750,Part-time
+D010,Dr. Sneha Sharma,Orthopedics,23,500,Part-time
+D011,Dr. Pooja Reddy,Neurology,20,750,Visiting
+D012,Dr. Aditya Chowdhury,General Medicine,9,500,Full-time
+D013,Dr. Rahul Naidu,Pediatrics,8,,Part-time
+D014,Dr. Arjun Das,Dermatology,25,600,Visiting
+D015,Dr. Arjun Iyer,ENT,25,600,Full-time
+D016,Dr. Nisha Chowdhury,Gynecology,12,750,Full-time
+D017,Dr. Nisha Naidu,Cardiology,9,400,Part-time
+D018,Dr. Aadhya Iyer,Orthopedics,4,1200,Part-time
+D019,Dr. Aarav Verma,Neurology,9,400,Part-time
+D020,Dr. Varun Das,General Medicine,32,600,Visiting
+D021,Dr. Nisha Gupta,Pediatrics,29,600,Full-time
+D022,Dr. Aditya Iyer,Dermatology,2,1200,Full-time
+D023,Dr. Diya Rao,ENT,18,400,Visiting
+D024,Dr. Diya Reddy,Gynecology,30,750,Visiting
+D025,Dr. Nisha Das,Cardiology,8,750,Full-time
+D026,Dr. Ananya Das,Orthopedics,24,750,Full-time
+D027,Dr. Aadhya Das,Neurology,14,600,Full-time
+D028,Dr. Rahul Naidu,General Medicine,3,600,Part-time
+D029,Dr. Kavya Sharma,Pediatrics,29,1200,Full-time
+D030,Dr. Rahul Kumar,Dermatology,23,1200,Visiting

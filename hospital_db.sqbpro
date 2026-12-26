@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="hospital_db.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="1560"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="Doctors_cleaned" custom_title="0" dock_id="1" table="4,15:mainDoctors_cleaned"/><dock_state state="000000ff00000000fd00000001000000020000054a00000257fc0100000001fb000000160064006f0063006b00420072006f007700730065003101000000000000054a0000016200ffffff0000054a0000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="Doctors_cleaned" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="62"/><column index="2" value="167"/><column index="3" value="135"/><column index="4" value="110"/><column index="5" value="103"/><column index="6" value="113"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1">SELECT
+ a.department,
+ COUNT(b.bill_id) AS total_bills,
+ SUM(b.total_amount) AS total_billed,
+ SUM(CASE WHEN b.payment_status IN ('Pending', 'Partially Paid') THEN b.total_amount ELSE 0 END) AS at_risk_revenue,
+ ROUND(100.0 * SUM(CASE WHEN b.payment_status IN ('Pending','Partially Paid') THEN b.total_amount ELSE 0 END) / SUM(b.total_amount), 2)AS pct_at_risk
+FROM Billing__cleaned b
+JOIN Appointments__cleaned a ON B.appointment_id = a.appointment_id
+GROUP BY a.department
+ORDER BY at_risk_revenue DESC;
+
+
+
+
+
+ </sql><sql name="SQL 3">SELECT 
+    d.department,
+    d.doctor_name,
+    d.employment_type,
+    COUNT(a.appointment_id) AS total_appts,
+    ROUND(AVG(a.waiting_time_minutes), 1) AS avg_wait_mins,
+    ROUND(
+        100.0 * SUM(
+            CASE
+                WHEN a.appointment_status IN ('No-show', 'Cancelled')
+                THEN 1
+                ELSE 0
+            END
+        ) / COUNT(*), 
+        2
+    ) AS lost_appt_rate_pct
+FROM Appointments__cleaned a
+JOIN Doctors_cleaned d 
+    ON a.doctor_id = d.doctor_id
+GROUP BY 
+    d.department, 
+    d.doctor_name, 
+    d.employment_type
+ORDER BY lost_appt_rate_pct DESC
+LIMIT 10;</sql><sql name="SQL 4">-- QUERY 3: PAYER &amp; INSURANCE DEFAULT RISK
+
+SELECT
+    p.insurance_status,
+    COUNT(b.bill_id) AS total_bills,
+    ROUND(AVG(b.total_amount), 2) AS avg_bill_amount,
+
+    SUM(
+        CASE
+            WHEN b.payment_status IN ('Pending', 'Partially Paid')
+            THEN 1
+            ELSE 0
+        END
+    ) AS unpaid_bills,
+
+    ROUND(
+        100.0 * SUM(
+            CASE
+                WHEN b.payment_status IN ('Pending', 'Partially Paid')
+                THEN 1
+                ELSE 0
+            END
+        ) / COUNT(*),
+        2
+    ) AS unpaid_rate_pct
+
+FROM Billing__cleaned b
+
+JOIN Patients_cleaned p
+    ON b.patient_id = p.patient_id
+
+GROUP BY
+    p.insurance_status
+
+ORDER BY
+    unpaid_rate_pct DESC;
+	</sql><sql name="SQL 5">-- QUERY 4: PHARMACY REVENUE DRIVERS BY CITY &amp; MEDICINE
+
+SELECT
+    p.city,
+    m.medicine_name,
+    COUNT(m.medication_record_id) AS prescriptions_count,
+    SUM(m.quantity) AS total_units_dispensed,
+    ROUND(SUM(m.line_total), 2) AS total_pharmacy_revenue
+
+FROM Medicines_cleaned m
+
+JOIN Patients_cleaned p
+    ON m.patient_id = p.patient_id
+
+GROUP BY
+    p.city,
+    m.medicine_name
+
+ORDER BY
+    total_pharmacy_revenue DESC
+
+LIMIT 15;</sql><sql name="SQL 6">-- QUERY 5: TOP 10 HIGHEST-VALUE PATIENTS
+
+WITH hospital_spend AS (
+    SELECT
+        patient_id,
+        SUM(total_amount) AS total_hosp_bill
+    FROM Billing__cleaned
+    GROUP BY patient_id
+),
+
+pharma_spend AS (
+    SELECT
+        patient_id,
+        SUM(line_total) AS total_pharma_bill
+    FROM Medicines_cleaned
+    GROUP BY patient_id
+)
+
+SELECT
+    p.patient_id,
+    p.patient_name,
+    p.city,
+    p.insurance_status,
+    COALESCE(h.total_hosp_bill, 0) AS hospital_spend,
+    COALESCE(ph.total_pharma_bill, 0) AS pharmacy_spend,
+    (
+        COALESCE(h.total_hosp_bill, 0) +
+        COALESCE(ph.total_pharma_bill, 0)
+    ) AS combined_spend
+
+FROM Patients_cleaned p
+
+LEFT JOIN hospital_spend h
+    ON p.patient_id = h.patient_id
+
+LEFT JOIN pharma_spend ph
+    ON p.patient_id = ph.patient_id
+
+ORDER BY
+    combined_spend DESC
+
+LIMIT 10;
+
+</sql><sql name="SQL 7">UPDATE Medicines_cleaned
+SET line_total=quantity * unit_cost
+WHERE line_total &gt;= 999999</sql><current_tab id="4"/></tab_sql></sqlb_project>
